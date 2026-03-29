@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riverton Smart Parking System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --black:#080808;--dark:#111;--dark2:#181818;--dark3:#202020;
+  --border:#2A2A2A;--border2:#363636;
+  --white:#FFF;--off:#EEE;--g1:#BBB;--g2:#777;--g3:#444;
+  --green:#39FF14;--gd:rgba(57,255,20,0.10);
+  --red:#FF3B3B;--rd:rgba(255,59,59,0.10);
+  --amber:#FFB800;--ad:rgba(255,184,0,0.10);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--black);color:var(--white);min-height:100vh;}
+
+/* LANDING */
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;position:relative;overflow:hidden;}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+#landing::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,255,255,0.04),transparent 70%);pointer-events:none;}
+.l-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border2);background:var(--dark2);color:var(--g1);font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:8px 18px;border-radius:20px;margin-bottom:36px;}
+.l-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(57,255,20,0.5);}70%{box-shadow:0 0 0 8px transparent;}100%{box-shadow:0 0 0 0 transparent;}}
+.l-h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(36px,6vw,72px);line-height:1.0;text-align:center;max-width:760px;margin-bottom:18px;}
+.l-h1 em{font-style:normal;color:var(--g2);}
+.l-sub{font-size:15px;color:var(--g2);text-align:center;max-width:500px;line-height:1.7;margin-bottom:50px;}
+.role-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:580px;width:100%;}
+.role-card{background:var(--dark2);border:1px solid var(--border);border-radius:14px;padding:26px 22px;cursor:pointer;transition:all 0.22s;text-align:left;position:relative;overflow:hidden;}
+.role-card:hover{border-color:var(--white);transform:translateY(-3px);background:var(--dark3);}
+.r-emoji{font-size:26px;margin-bottom:12px;display:block;}
+.r-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--white);margin-bottom:4px;}
+.r-desc{font-size:12px;color:var(--g2);line-height:1.5;}
+.r-arrow{position:absolute;right:18px;top:50%;transform:translateY(-50%);color:var(--g3);font-size:18px;transition:all 0.2s;}
+.role-card:hover .r-arrow{color:var(--white);right:14px;}
+
+/* SCREEN */
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.on{display:flex;}
+
+/* TOPNAV */
+.topnav{background:var(--dark);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:15px;display:flex;align-items:center;gap:10px;}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;}
+.nav-role{font-size:11px;color:var(--g2);background:var(--dark3);border:1px solid var(--border);padding:5px 14px;border-radius:20px;}
+.nav-back{background:none;border:1px solid var(--border);color:var(--g2);padding:6px 16px;border-radius:8px;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;transition:all 0.18s;}
+.nav-back:hover{border-color:var(--white);color:var(--white);}
+
+/* PAGE */
+.page{padding:28px 32px;flex:1;max-width:1100px;margin:0 auto;width:100%;}
+.page-h{margin-bottom:24px;}
+.page-title{font-family:'Syne',sans-serif;font-weight:800;font-size:24px;margin-bottom:4px;}
+.page-sub{font-size:13px;color:var(--g2);}
+
+/* CARDS */
+.card{background:var(--dark2);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px;}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.card-sub{font-size:11px;color:var(--g2);margin-bottom:14px;margin-top:-8px;}
+
+/* KPI */
+.kpi-row{display:grid;gap:12px;margin-bottom:16px;}
+.k4{grid-template-columns:repeat(4,1fr);}
+.k3{grid-template-columns:repeat(3,1fr);}
+.k2{grid-template-columns:repeat(2,1fr);}
+.kpi{background:var(--dark2);border:1px solid var(--border);border-radius:12px;padding:18px;position:relative;}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:12px 12px 0 0;}
+.kpi.w::before{background:var(--white);}
+.kpi.g::before{background:var(--green);}
+.kpi.r::before{background:var(--red);}
+.kpi.a::before{background:var(--amber);}
+.kpi-lbl{font-size:10px;color:var(--g2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.kpi-val{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;line-height:1;margin-bottom:4px;}
+.kpi.g .kpi-val{color:var(--green);}
+.kpi.r .kpi-val{color:var(--red);}
+.kpi.a .kpi-val{color:var(--amber);}
+.kpi-note{font-size:11px;color:var(--g2);}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{text-align:left;padding:9px 12px;color:var(--g2);font-size:10px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--off);}
+.tbl tr:last-child td{border:none;}
+.tbl tbody tr:hover td{background:rgba(255,255,255,0.02);}
+
+/* PILLS */
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;}
+.p-act{background:var(--gd);color:var(--green);border:1px solid rgba(57,255,20,0.2);}
+.p-exp{background:var(--rd);color:var(--red);border:1px solid rgba(255,59,59,0.2);}
+.p-sus{background:var(--ad);color:var(--amber);border:1px solid rgba(255,184,0,0.2);}
+.p-iss{background:rgba(255,255,255,0.05);color:var(--g1);border:1px solid var(--border2);}
+.p-app{background:rgba(180,100,255,0.1);color:#C084FC;border:1px solid rgba(180,100,255,0.2);}
+.p-paid{background:var(--gd);color:var(--green);border:1px solid rgba(57,255,20,0.2);}
+.p-pend{background:var(--ad);color:var(--amber);border:1px solid rgba(255,184,0,0.2);}
+.p-waiv{background:rgba(255,255,255,0.04);color:var(--g2);border:1px solid var(--border);}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fg-full{grid-column:1/-1;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+label{font-size:11px;color:var(--g1);font-weight:500;}
+input,select,textarea{background:var(--dark3);border:1px solid var(--border);color:var(--white);padding:10px 14px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color 0.18s;}
+input:focus,select:focus,textarea:focus{border-color:var(--white);}
+input::placeholder{color:var(--g3);}
+select option{background:var(--dark3);}
+
+/* BUTTONS */
+.btn{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;transition:all 0.18s;display:inline-flex;align-items:center;gap:8px;}
+.btn-p{background:var(--white);color:var(--black);}
+.btn-p:hover{background:var(--off);}
+.btn-d{background:var(--red);color:var(--white);}
+.btn-d:hover{background:#ff5555;}
+.btn-o{background:transparent;border:1px solid var(--border);color:var(--g1);}
+.btn-o:hover{border-color:var(--white);color:var(--white);}
+.btn-s{padding:6px 14px;font-size:11px;}
+.btn-gh{background:transparent;border:1px solid var(--border2);color:var(--g2);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;transition:all 0.18s;}
+.btn-gh:hover{color:var(--white);border-color:var(--white);}
+
+/* ALERT */
+.alert{border-radius:10px;padding:13px 16px;margin-bottom:14px;font-size:13px;display:none;align-items:center;gap:10px;}
+.alert.on{display:flex;}
+.a-ok{background:var(--gd);border:1px solid rgba(57,255,20,0.25);color:var(--green);}
+.a-err{background:var(--rd);border:1px solid rgba(255,59,59,0.25);color:var(--red);}
+.a-info{background:rgba(255,255,255,0.05);border:1px solid var(--border2);color:var(--g1);}
+
+/* MOBILE */
+.mobile-frame{width:340px;background:var(--dark);border:1px solid var(--border2);border-radius:36px;padding:22px 18px;box-shadow:0 32px 80px rgba(0,0,0,0.7);margin:0 auto;}
+.mbar{display:flex;justify-content:space-between;font-size:10px;color:var(--g3);margin-bottom:16px;padding:0 4px;}
+.mh{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;margin-bottom:3px;}
+.msub{font-size:11px;color:var(--g2);margin-bottom:18px;}
+.msearch{background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.msearch input{background:none;border:none;color:var(--white);font-size:14px;flex:1;outline:none;font-family:'DM Sans',sans-serif;}
+.msearch input::placeholder{color:var(--g3);}
+.mresult{background:rgba(255,255,255,0.03);border:1px solid var(--border2);border-radius:14px;padding:16px;display:none;}
+.mresult.on{display:block;animation:fadeUp 0.25s ease;}
+.mres-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.mplate{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;letter-spacing:2px;}
+.ms-valid{background:var(--gd);border:1px solid rgba(57,255,20,0.3);color:var(--green);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;}
+.ms-invalid{background:var(--rd);border:1px solid rgba(255,59,59,0.3);color:var(--red);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;}
+.mrow{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.05);padding:7px 0;font-size:12px;}
+.mrow:last-of-type{border:none;}
+.mk{color:var(--g2);}
+.mv{color:var(--off);font-weight:500;}
+.mbtn-row{display:flex;gap:8px;margin-top:12px;}
+.mbtn{flex:1;padding:11px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.18s;}
+.mb-cite{background:var(--red);color:var(--white);}
+.mb-cite:hover{background:#ff5555;}
+.mb-clear{background:rgba(255,255,255,0.07);color:var(--white);}
+.mb-clear:hover{background:rgba(255,255,255,0.12);}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.chip{background:var(--dark3);border:1px solid var(--border);color:var(--g1);padding:5px 12px;border-radius:20px;font-size:11px;cursor:pointer;transition:all 0.18s;}
+.chip:hover{border-color:var(--white);color:var(--white);}
+.tip-lbl{font-size:11px;color:var(--g2);margin-top:14px;margin-bottom:6px;}
+
+/* TABS */
+.ptabs{display:flex;gap:4px;background:var(--dark3);border-radius:10px;padding:4px;margin-bottom:20px;}
+.ptab{flex:1;padding:9px;border-radius:8px;border:none;background:transparent;color:var(--g2);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.18s;font-weight:500;}
+.ptab.on{background:var(--white);color:var(--black);font-weight:700;}
+.ptab-panel{display:none;}
+.ptab-panel.on{display:block;animation:fadeUp 0.22s ease;}
+.stabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.stab{padding:7px 16px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--g2);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.18s;}
+.stab.on{background:var(--white);color:var(--black);border-color:var(--white);font-weight:700;}
+.stab-panel{display:none;}
+.stab-panel.on{display:block;animation:fadeUp 0.22s ease;}
+
+/* STEPS */
+.steps{display:flex;align-items:center;margin-bottom:24px;}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;}
+.step:not(:last-child)::after{content:'';position:absolute;top:14px;left:50%;right:-50%;height:1px;background:var(--border);}
+.step.done:not(:last-child)::after{background:var(--green);}
+.step-n{width:28px;height:28px;border-radius:50%;background:var(--dark3);border:1px solid var(--border);color:var(--g2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;position:relative;z-index:1;}
+.step.done .step-n{background:var(--green);border-color:var(--green);color:var(--black);}
+.step.cur .step-n{background:var(--white);border-color:var(--white);color:var(--black);}
+.step-lbl{font-size:10px;color:var(--g2);margin-top:5px;text-align:center;}
+.step.done .step-lbl,.step.cur .step-lbl{color:var(--white);}
+
+/* TIMELINE */
+.tl{display:flex;flex-direction:column;}
+.tl-item{display:flex;gap:14px;padding-bottom:16px;position:relative;}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:13px;top:28px;width:2px;bottom:0;background:var(--border);}
+.tl-dot{width:28px;height:28px;border-radius:50%;background:var(--dark3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;z-index:1;position:relative;}
+.tl-title{font-size:12px;font-weight:600;color:var(--white);}
+.tl-time{font-size:11px;color:var(--g2);margin-top:2px;}
+
+/* APPROVAL CARD */
+.appr-card{background:var(--dark3);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;transition:border-color 0.2s;}
+.appr-card:hover{border-color:var(--border2);}
+.ac-name{font-size:13px;font-weight:600;color:var(--white);}
+.ac-meta{font-size:11px;color:var(--g2);margin-top:2px;}
+.ac-btns{display:flex;gap:8px;flex-shrink:0;}
+.qbadge{background:var(--red);color:var(--white);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-left:6px;}
+
+/* PERMIT CARD */
+.permit-card{background:var(--dark3);border:1px solid var(--green);border-radius:12px;padding:20px;margin-bottom:12px;}
+.pc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.pc-id{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;}
+.pc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;}
+
+/* INFO ROW */
+.info-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.info-row:last-child{border:none;}
+.ik{color:var(--g2);}
+.iv{color:var(--white);font-weight:600;}
+
+/* PROG */
+.prog-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;}
+.prog-track{background:var(--dark3);border-radius:3px;height:6px;overflow:hidden;margin-top:4px;}
+.prog-fill{height:100%;border-radius:3px;}
+
+/* MINI BARS */
+.mini-bar-list{display:flex;flex-direction:column;gap:10px;}
+.mini-bar-row{display:flex;align-items:center;gap:10px;}
+.mbl{width:28px;color:var(--g2);text-align:right;font-size:11px;}
+.mb-track{flex:1;background:var(--dark3);border-radius:3px;height:7px;overflow:hidden;}
+.mb-fill{height:100%;border-radius:3px;}
+.mb-val{width:32px;color:var(--white);font-weight:600;font-size:11px;text-align:right;}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+.modal-bg.on{display:flex;}
+.modal{background:var(--dark2);border:1px solid var(--border2);border-radius:16px;padding:32px;max-width:400px;width:90%;animation:fadeUp 0.25s ease;text-align:center;}
+.modal-icon{font-size:44px;margin-bottom:14px;}
+.modal-title{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;margin-bottom:8px;}
+.modal-text{font-size:13px;color:var(--g2);margin-bottom:24px;line-height:1.6;}
+.modal-btns{display:flex;gap:12px;}
+
+/* COMPARE TABLE */
+.cmp-row{display:grid;grid-template-columns:150px 1fr 1fr;gap:0;border-bottom:1px solid var(--border);padding:11px 0;align-items:center;}
+.cmp-row.head{font-size:10px;color:var(--g2);text-transform:uppercase;letter-spacing:0.5px;}
+.cmp-row:last-child{border:none;}
+.cmp-key{font-size:12px;font-weight:600;color:var(--white);}
+.cmp-bad{font-size:12px;color:var(--red);}
+.cmp-good{font-size:12px;color:var(--green);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:700px){
+  .role-grid,.g2,.g3,.form-grid,.k4,.k3{grid-template-columns:1fr;}
+  .k4,.k3{grid-template-columns:1fr 1fr;}
+  .page{padding:16px;}
+  .topnav{padding:0 16px;}
+  .mobile-frame{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="grid-bg"></div>
+  <div class="l-badge"><div class="l-dot"></div>City of Riverton — Parking System</div>
+  <h1 class="l-h1">Smart Parking<br><em>Management System</em></h1>
+  <p class="l-sub">A unified digital platform replacing fragmented paper-based processes with a single, connected system for all departments.</p>
+  <div class="role-grid">
+    <div class="role-card" onclick="goTo('s-admin')">
+      <span class="r-emoji">📊</span>
+      <div class="r-name">Admin Dashboard</div>
+      <div class="r-desc">City-wide overview — permits, citations, revenue and approvals</div>
+      <span class="r-arrow">→</span>
+    </div>
+    <div class="role-card" onclick="goTo('s-officer')">
+      <span class="r-emoji">🚔</span>
+      <div class="r-name">Enforcement Officer</div>
+      <div class="r-desc">Instant permit lookup by license plate — no paper lists needed</div>
+      <span class="r-arrow">→</span>
+    </div>
+    <div class="role-card" onclick="goTo('s-permit')">
+      <span class="r-emoji">📋</span>
+      <div class="r-name">Permit Office Staff</div>
+      <div class="r-desc">Issue permits, manage records and process pending requests</div>
+      <span class="r-arrow">→</span>
+    </div>
+    <div class="role-card" onclick="goTo('s-resident')">
+      <span class="r-emoji">🏠</span>
+      <div class="r-name">Resident Portal</div>
+      <div class="r-desc">Apply for permits, view citations and file disputes online</div>
+      <span class="r-arrow">→</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ADMIN ════ -->
+<div id="s-admin" class="screen">
+  <nav class="topnav">
+    <div class="nav-logo"><div class="nav-dot"></div>Riverton PMS</div>
+    <div class="nav-role">📊 Admin / Manager</div>
+    <button class="nav-back" onclick="goTo('landing')">← Home</button>
+  </nav>
+  <div class="page">
+    <div class="page-h">
+      <div class="page-title">City Operations Dashboard</div>
+      <div class="page-sub">Unified view across all departments — permits, citations and finance</div>
+    </div>
+
+    <div class="kpi-row k4">
+      <div class="kpi g"><div class="kpi-lbl">Active Permits</div><div class="kpi-val">351</div><div class="kpi-note">Currently valid</div></div>
+      <div class="kpi w"><div class="kpi-lbl">Total Records</div><div class="kpi-val">1,000</div><div class="kpi-note">All permits in system</div></div>
+      <div class="kpi a"><div class="kpi-lbl">Pending Citations</div><div class="kpi-val">345</div><div class="kpi-note">Awaiting payment</div></div>
+      <div class="kpi r"><div class="kpi-lbl">Disputed Citations</div><div class="kpi-val">305</div><div class="kpi-note">Under review</div></div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">🅿️ Recent Permit Activity</div>
+        <table class="tbl">
+          <thead><tr><th>Permit ID</th><th>Resident</th><th>Zone</th><th>Type</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>P3000</td><td>Resident_0</td><td>Z4</td><td>Visitor</td><td><span class="pill p-sus">Suspended</span></td></tr>
+            <tr><td>P3001</td><td>Resident_1</td><td>Z4</td><td>Residential</td><td><span class="pill p-sus">Suspended</span></td></tr>
+            <tr><td>P3003</td><td>Resident_3</td><td>Z2</td><td>Commercial</td><td><span class="pill p-act">Active</span></td></tr>
+            <tr><td>P3004</td><td>Resident_4</td><td>Z5</td><td>Residential</td><td><span class="pill p-exp">Expired</span></td></tr>
+            <tr><td>P3005</td><td>Resident_5</td><td>Z1</td><td>Visitor</td><td><span class="pill p-act">Active</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">🎫 Recent Citation Activity</div>
+        <table class="tbl">
+          <thead><tr><th>Citation</th><th>Zone</th><th>Fine</th><th>Status</th><th>Payment</th></tr></thead>
+          <tbody>
+            <tr><td>C4000</td><td>Z4</td><td>$46</td><td><span class="pill p-app">Appealed</span></td><td><span class="pill p-waiv">Waived</span></td></tr>
+            <tr><td>C4001</td><td>Z4</td><td>$185</td><td><span class="pill p-iss">Issued</span></td><td><span class="pill p-pend">Pending</span></td></tr>
+            <tr><td>C4002</td><td>Z3</td><td>$72</td><td><span class="pill p-paid">Paid</span></td><td><span class="pill p-waiv">Waived</span></td></tr>
+            <tr><td>C4003</td><td>Z1</td><td>$120</td><td><span class="pill p-iss">Issued</span></td><td><span class="pill p-pend">Pending</span></td></tr>
+            <tr><td>C4004</td><td>Z2</td><td>$95</td><td><span class="pill p-app">Appealed</span></td><td><span class="pill p-pend">Pending</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="g3">
+      <div class="card">
+        <div class="card-title">💰 Revenue Summary</div>
+        <div class="info-row"><span class="ik">Fines Collected</span><span class="iv" style="color:var(--green)">$33,672</span></div>
+        <div class="info-row"><span class="ik">Fines Pending</span><span class="iv" style="color:var(--amber)">$34,647</span></div>
+        <div class="info-row"><span class="ik">Fines Waived</span><span class="iv" style="color:var(--red)">$40,386</span></div>
+        <div class="info-row"><span class="ik">Total Issued</span><span class="iv">$108,705</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📍 Records by Zone</div>
+        <div class="mini-bar-list">
+          <div class="mini-bar-row"><div class="mbl">Z5</div><div class="mb-track"><div class="mb-fill" style="background:var(--white);width:100%;"></div></div><div class="mb-val">220</div></div>
+          <div class="mini-bar-row"><div class="mbl">Z3</div><div class="mb-track"><div class="mb-fill" style="background:var(--g2);width:91%;"></div></div><div class="mb-val">200</div></div>
+          <div class="mini-bar-row"><div class="mbl">Z1</div><div class="mb-track"><div class="mb-fill" style="background:var(--g2);width:89%;"></div></div><div class="mb-val">195</div></div>
+          <div class="mini-bar-row"><div class="mbl">Z4</div><div class="mb-track"><div class="mb-fill" style="background:var(--g2);width:88%;"></div></div><div class="mb-val">194</div></div>
+          <div class="mini-bar-row"><div class="mbl">Z2</div><div class="mb-track"><div class="mb-fill" style="background:var(--g2);width:87%;"></div></div><div class="mb-val">191</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 Permit Status Split</div>
+        <div class="info-row"><span class="ik">Active</span><span class="iv" style="color:var(--green)">351 (35.1%)</span></div>
+        <div class="info-row"><span class="ik">Suspended</span><span class="iv" style="color:var(--amber)">328 (32.8%)</span></div>
+        <div class="info-row"><span class="ik">Expired</span><span class="iv" style="color:var(--red)">321 (32.1%)</span></div>
+        <div class="info-row"><span class="ik">Total</span><span class="iv">1,000</span></div>
+      </div>
+    </div>
+
+    <!-- APPROVAL QUEUE -->
+    <div class="card">
+      <div class="card-title">📥 Pending Permit Approvals <span class="qbadge" id="admin-q-count">3</span></div>
+      <div id="admin-queue">
+        <div class="appr-card" id="aq1">
+          <div><div class="ac-name">Devon Smith — Residential · Zone Z1</div><div class="ac-meta">Plate: RVT1234 · Submitted today 8:12 AM</div></div>
+          <div class="ac-btns">
+            <button class="btn btn-p btn-s" onclick="approveAdmin('aq1')">✓ Approve</button>
+            <button class="btn btn-o btn-s">Reject</button>
+          </div>
+        </div>
+        <div class="appr-card" id="aq2">
+          <div><div class="ac-name">Priya Nair — Visitor · Zone Z3</div><div class="ac-meta">Plate: RVT5678 · Submitted today 9:05 AM</div></div>
+          <div class="ac-btns">
+            <button class="btn btn-p btn-s" onclick="approveAdmin('aq2')">✓ Approve</button>
+            <button class="btn btn-o btn-s">Reject</button>
+          </div>
+        </div>
+        <div class="appr-card" id="aq3">
+          <div><div class="ac-name">Roberto Cruz — Commercial · Zone Z5</div><div class="ac-meta">Plate: RVT9012 · Submitted yesterday</div></div>
+          <div class="ac-btns">
+            <button class="btn btn-p btn-s" onclick="approveAdmin('aq3')">✓ Approve</button>
+            <button class="btn btn-o btn-s">Reject</button>
+          </div>
+        </div>
+      </div>
+      <div id="admin-queue-empty" style="display:none;text-align:center;padding:28px;color:var(--g2);">
+        <div style="font-size:30px;margin-bottom:8px;">✓</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;">All requests processed</div>
+      </div>
+    </div>
+
+    <!-- BEFORE VS AFTER -->
+    <div class="card">
+      <div class="card-title">📋 Old Process vs New System</div>
+      <div class="cmp-row head"><div>Process</div><div>Before (Paper-Based)</div><div>After (This System)</div></div>
+      <div class="cmp-row"><div class="cmp-key">Permit Data</div><div class="cmp-bad">Paper forms, manual entry</div><div class="cmp-good">Digital forms, auto-saved</div></div>
+      <div class="cmp-row"><div class="cmp-key">Enforcement</div><div class="cmp-bad">Printed lists, 20.7-day lag</div><div class="cmp-good">Instant digital lookup</div></div>
+      <div class="cmp-row"><div class="cmp-key">Dept. Coordination</div><div class="cmp-bad">3 disconnected systems</div><div class="cmp-good">One unified platform</div></div>
+      <div class="cmp-row"><div class="cmp-key">Resident Access</div><div class="cmp-bad">Must visit office in person</div><div class="cmp-good">Online self-service portal</div></div>
+      <div class="cmp-row"><div class="cmp-key">Wrong Citations</div><div class="cmp-bad">300 errors from stale data</div><div class="cmp-good">Near zero — data is current</div></div>
+      <div class="cmp-row"><div class="cmp-key">Manual Entry</div><div class="cmp-bad">51.7% of records</div><div class="cmp-good">Fully digital submission</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ OFFICER ════ -->
+<div id="s-officer" class="screen">
+  <nav class="topnav">
+    <div class="nav-logo"><div class="nav-dot"></div>Riverton PMS</div>
+    <div class="nav-role">🚔 Enforcement Officer</div>
+    <button class="nav-back" onclick="goTo('landing')">← Home</button>
+  </nav>
+  <div class="page">
+    <div class="page-h">
+      <div class="page-title">Permit Verification</div>
+      <div class="page-sub">Look up any license plate to instantly check permit status — no paper lists required</div>
+    </div>
+
+    <div class="g2">
+      <!-- MOBILE FRAME -->
+      <div>
+        <div class="mobile-frame">
+          <div class="mbar"><span>9:41 AM · Zone Z3</span><span>On Duty</span></div>
+          <div class="mh">Check Permit</div>
+          <div class="msub">Enter license plate number</div>
+          <div class="msearch">
+            <span style="color:var(--g2)">🔍</span>
+            <input id="plate-input" type="text" placeholder="e.g. ABC7005" oninput="lookupPlate(this.value)">
+          </div>
+
+          <div class="mresult" id="r-valid">
+            <div class="mres-top">
+              <div class="mplate" id="pv">ABC7005</div>
+              <div class="ms-valid">✓ VALID</div>
+            </div>
+            <div class="mrow"><span class="mk">Permit ID</span><span class="mv">P3000</span></div>
+            <div class="mrow"><span class="mk">Resident</span><span class="mv">Resident_0</span></div>
+            <div class="mrow"><span class="mk">Type</span><span class="mv">Visitor</span></div>
+            <div class="mrow"><span class="mk">Zone</span><span class="mv">Z4</span></div>
+            <div class="mrow"><span class="mk">Expires</span><span class="mv">Jul 11, 2025</span></div>
+            <div class="mrow"><span class="mk">Status</span><span class="mv" style="color:var(--green)">Active — Do not cite</span></div>
+            <div class="mbtn-row"><button class="mbtn mb-clear" onclick="clearPlate()">Clear</button></div>
+          </div>
+
+          <div class="mresult" id="r-expired">
+            <div class="mres-top">
+              <div class="mplate" id="pe">ABC5098</div>
+              <div class="ms-invalid">✗ EXPIRED</div>
+            </div>
+            <div class="mrow"><span class="mk">Permit ID</span><span class="mv">P3001</span></div>
+            <div class="mrow"><span class="mk">Resident</span><span class="mv">Resident_1</span></div>
+            <div class="mrow"><span class="mk">Type</span><span class="mv">Residential</span></div>
+            <div class="mrow"><span class="mk">Zone</span><span class="mv">Z4</span></div>
+            <div class="mrow"><span class="mk">Expired</span><span class="mv" style="color:var(--red)">May 31, 2025</span></div>
+            <div class="mrow"><span class="mk">Status</span><span class="mv" style="color:var(--red)">Expired — Citation eligible</span></div>
+            <div class="mbtn-row">
+              <button class="mbtn mb-cite" onclick="openModal()">Issue Citation</button>
+              <button class="mbtn mb-clear" onclick="clearPlate()">Clear</button>
+            </div>
+          </div>
+
+          <div class="mresult" id="r-none">
+            <div class="mres-top">
+              <div class="mplate" id="pn">ZZZ0000</div>
+              <div class="ms-invalid">✗ NOT FOUND</div>
+            </div>
+            <div class="mrow"><span class="mk">Status</span><span class="mv" style="color:var(--red)">No permit registered</span></div>
+            <div class="mrow"><span class="mk">Action</span><span class="mv" style="color:var(--amber)">Citation eligible</span></div>
+            <div class="mbtn-row">
+              <button class="mbtn mb-cite" onclick="openModal()">Issue Citation</button>
+              <button class="mbtn mb-clear" onclick="clearPlate()">Clear</button>
+            </div>
+          </div>
+
+          <div class="tip-lbl">Try these sample plates:</div>
+          <div class="chip-row">
+            <div class="chip" onclick="tryPlate('ABC7005')">ABC7005 ✓ Valid</div>
+            <div class="chip" onclick="tryPlate('ABC5098')">ABC5098 ✗ Expired</div>
+            <div class="chip" onclick="tryPlate('ZZZ0000')">ZZZ0000 ✗ None</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFO PANEL -->
+      <div>
+        <div class="card">
+          <div class="card-title">📍 Current Shift</div>
+          <div class="info-row"><span class="ik">Officer ID</span><span class="iv">O519</span></div>
+          <div class="info-row"><span class="ik">Shift Hours</span><span class="iv">08:00 – 16:00</span></div>
+          <div class="info-row"><span class="ik">Assigned Zone</span><span class="iv">Z3 — River Blvd</span></div>
+          <div class="info-row"><span class="ik">Citations Today</span><span class="iv">3</span></div>
+          <div class="info-row"><span class="ik">Lookups Today</span><span class="iv">18</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📋 Today's Citation Log</div>
+          <table class="tbl">
+            <thead><tr><th>Time</th><th>Plate</th><th>Zone</th><th>Reason</th></tr></thead>
+            <tbody>
+              <tr><td>08:34</td><td>DEF4532</td><td>Z3</td><td>Expired permit</td></tr>
+              <tr><td>09:12</td><td>GHI1120</td><td>Z3</td><td>No permit</td></tr>
+              <tr><td>11:47</td><td>JKL8891</td><td>Z3</td><td>Suspended permit</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">ℹ️ How This Replaces Paper Lists</div>
+          <div class="tl">
+            <div class="tl-item">
+              <div class="tl-dot" style="border-color:var(--green);color:var(--green);">1</div>
+              <div><div class="tl-title">Officer enters plate number in app</div><div class="tl-time">Instead of searching a printed paper list</div></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="border-color:var(--green);color:var(--green);">2</div>
+              <div><div class="tl-title">System returns current permit status</div><div class="tl-time">Data is up to date — no 20.7-day lag</div></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="border-color:var(--green);color:var(--green);">3</div>
+              <div><div class="tl-title">Officer decides to cite or clear</div><div class="tl-time">Accurate decision — no wrong tickets</div></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="border-color:var(--green);color:var(--green);">4</div>
+              <div><div class="tl-title">Citation logged to system automatically</div><div class="tl-time">Finance and Permit office notified instantly</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ PERMIT OFFICE ════ -->
+<div id="s-permit" class="screen">
+  <nav class="topnav">
+    <div class="nav-logo"><div class="nav-dot"></div>Riverton PMS</div>
+    <div class="nav-role">📋 Permit Office Staff</div>
+    <button class="nav-back" onclick="goTo('landing')">← Home</button>
+  </nav>
+  <div class="page">
+    <div class="page-h">
+      <div class="page-title">Permit Management</div>
+      <div class="page-sub">Issue, search and manage all city parking permits from one place</div>
+    </div>
+
+    <div class="stabs">
+      <button class="stab on" onclick="switchStab('st-issue', this)">+ Issue New Permit</button>
+      <button class="stab" onclick="switchStab('st-search', this)">🔎 Search Records</button>
+      <button class="stab" onclick="switchStab('st-queue', this)">📥 Pending Queue <span class="qbadge" id="q-count">3</span></button>
+    </div>
+
+    <!-- ISSUE -->
+    <div id="st-issue" class="stab-panel on">
+      <div class="steps">
+        <div class="step done"><div class="step-n">✓</div><div class="step-lbl">Resident Info</div></div>
+        <div class="step cur"><div class="step-n">2</div><div class="step-lbl">Vehicle</div></div>
+        <div class="step"><div class="step-n">3</div><div class="step-lbl">Permit Type</div></div>
+        <div class="step"><div class="step-n">4</div><div class="step-lbl">Confirm</div></div>
+      </div>
+      <div id="issue-alert" class="alert"></div>
+      <div class="card">
+        <div class="card-title">📝 New Permit Application</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name *</label><input type="text" id="f-name" placeholder="e.g. Maria Torres"></div>
+          <div class="form-group"><label>Resident ID *</label><input type="text" id="f-rid" placeholder="e.g. R1042"></div>
+          <div class="form-group"><label>Email Address *</label><input type="email" id="f-email" placeholder="e.g. maria@city.gov"></div>
+          <div class="form-group"><label>Phone Number</label><input type="tel" id="f-phone" placeholder="e.g. (314) 555-0123"></div>
+          <div class="form-group fg-full"><label>Home Address *</label><input type="text" id="f-addr" placeholder="e.g. 123 Oak Street, Riverton"></div>
+          <div class="form-group"><label>License Plate *</label><input type="text" id="f-plate" placeholder="e.g. RVT1234"></div>
+          <div class="form-group"><label>Vehicle ID</label><input type="text" id="f-vid" placeholder="e.g. V2001"></div>
+          <div class="form-group"><label>Permit Type *</label>
+            <select id="f-type"><option value="">Select...</option><option>Residential</option><option>Commercial</option><option>Visitor</option></select>
+          </div>
+          <div class="form-group"><label>Parking Zone *</label>
+            <select id="f-zone"><option value="">Select...</option><option>Z1 — Oak Street</option><option>Z2 — Main Ave</option><option>Z3 — River Blvd</option><option>Z4 — Park District</option><option>Z5 — Downtown</option></select>
+          </div>
+          <div class="form-group"><label>Issue Date</label><input type="date" id="f-date" value="2025-03-29"></div>
+          <div class="form-group"><label>Expiry Date</label><input type="date" id="f-exp" value="2026-03-29"></div>
+        </div>
+        <div style="margin-top:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-p" onclick="issuePermit()">✓ Issue Permit</button>
+          <button class="btn btn-o" onclick="clearForm()">Clear Form</button>
+          <span style="font-size:11px;color:var(--g2);margin-left:auto;">Permit saved and visible to enforcement immediately</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div id="st-search" class="stab-panel">
+      <div class="card">
+        <div class="card-title">🔎 Search Permit Records</div>
+        <div style="display:flex;gap:12px;margin-bottom:18px;">
+          <input type="text" id="search-val" placeholder="Search by Permit ID, Resident, or Plate..." style="flex:1;" oninput="filterPermits(this.value)">
+          <button class="btn btn-p">Search</button>
+        </div>
+        <table class="tbl" id="permit-tbl">
+          <thead><tr><th>Permit ID</th><th>Resident</th><th>Plate</th><th>Type</th><th>Zone</th><th>Status</th><th>Expiry</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>P3000</td><td>Resident_0</td><td>ABC7005</td><td>Visitor</td><td>Z4</td><td><span class="pill p-sus">Suspended</span></td><td>Jul 11, 2025</td><td><button class="btn-gh btn-s">Edit</button></td></tr>
+            <tr><td>P3001</td><td>Resident_1</td><td>ABC5098</td><td>Residential</td><td>Z4</td><td><span class="pill p-sus">Suspended</span></td><td>May 31, 2025</td><td><button class="btn-gh btn-s">Edit</button></td></tr>
+            <tr><td>P3002</td><td>Resident_2</td><td>ABC2436</td><td>Visitor</td><td>Z3</td><td><span class="pill p-sus">Suspended</span></td><td>Sep 13, 2023</td><td><button class="btn-gh btn-s">Edit</button></td></tr>
+            <tr><td>P3003</td><td>Resident_3</td><td>DEF1122</td><td>Commercial</td><td>Z2</td><td><span class="pill p-act">Active</span></td><td>Jan 15, 2026</td><td><button class="btn-gh btn-s">Edit</button></td></tr>
+            <tr><td>P3004</td><td>Resident_4</td><td>DEF5566</td><td>Residential</td><td>Z5</td><td><span class="pill p-exp">Expired</span></td><td>Aug 31, 2023</td><td><button class="btn btn-d btn-s">Renew</button></td></tr>
+            <tr><td>P3005</td><td>Resident_5</td><td>GHI3344</td><td>Visitor</td><td>Z1</td><td><span class="pill p-act">Active</span></td><td>Dec 31, 2025</td><td><button class="btn-gh btn-s">Edit</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- QUEUE -->
+    <div id="st-queue" class="stab-panel">
+      <div class="card">
+        <div class="card-title">📥 Pending Permit Requests</div>
+        <div id="permit-queue">
+          <div class="appr-card" id="pq1">
+            <div><div class="ac-name">Devon Smith — Residential · Zone Z1</div><div class="ac-meta">Plate: RVT1234 · ID: R2001 · Submitted today 8:12 AM</div></div>
+            <div class="ac-btns">
+              <button class="btn btn-p btn-s" onclick="approvePermit('pq1')">✓ Approve</button>
+              <button class="btn btn-o btn-s">Reject</button>
+            </div>
+          </div>
+          <div class="appr-card" id="pq2">
+            <div><div class="ac-name">Priya Nair — Visitor · Zone Z3</div><div class="ac-meta">Plate: RVT5678 · ID: R2002 · Submitted today 9:05 AM</div></div>
+            <div class="ac-btns">
+              <button class="btn btn-p btn-s" onclick="approvePermit('pq2')">✓ Approve</button>
+              <button class="btn btn-o btn-s">Reject</button>
+            </div>
+          </div>
+          <div class="appr-card" id="pq3">
+            <div><div class="ac-name">Roberto Cruz — Commercial · Zone Z5</div><div class="ac-meta">Plate: RVT9012 · ID: R2003 · Submitted yesterday</div></div>
+            <div class="ac-btns">
+              <button class="btn btn-p btn-s" onclick="approvePermit('pq3')">✓ Approve</button>
+              <button class="btn btn-o btn-s">Reject</button>
+            </div>
+          </div>
+        </div>
+        <div id="queue-done" style="display:none;text-align:center;padding:28px;color:var(--g2);">
+          <div style="font-size:30px;margin-bottom:8px;">✓</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;">All requests processed</div>
+          <div style="font-size:12px;margin-top:4px;">Records updated in system</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ RESIDENT ════ -->
+<div id="s-resident" class="screen">
+  <nav class="topnav">
+    <div class="nav-logo"><div class="nav-dot"></div>Riverton PMS</div>
+    <div class="nav-role">🏠 Resident Portal</div>
+    <button class="nav-back" onclick="goTo('landing')">← Home</button>
+  </nav>
+  <div class="page">
+    <div class="page-h">
+      <div class="page-title">Resident Self-Service</div>
+      <div class="page-sub">Apply for permits, view citations and file disputes — no office visit required</div>
+    </div>
+
+    <div class="ptabs">
+      <button class="ptab on" onclick="switchPtab('pt-apply', this)">🅿️ Apply</button>
+      <button class="ptab" onclick="switchPtab('pt-citations', this)">🎫 My Citations</button>
+      <button class="ptab" onclick="switchPtab('pt-dispute', this)">⚖️ Dispute</button>
+      <button class="ptab" onclick="switchPtab('pt-mypermits', this)">📍 My Permits</button>
+    </div>
+
+    <!-- APPLY -->
+    <div id="pt-apply" class="ptab-panel on">
+      <div id="apply-alert" class="alert"></div>
+      <div class="card">
+        <div class="card-title">🅿️ Apply for a Parking Permit</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name *</label><input type="text" id="a-name" placeholder="Your full name"></div>
+          <div class="form-group"><label>Email Address *</label><input type="email" id="a-email" placeholder="your@email.com"></div>
+          <div class="form-group fg-full"><label>Home Address in Riverton *</label><input type="text" id="a-addr" placeholder="Full street address"></div>
+          <div class="form-group"><label>License Plate *</label><input type="text" id="a-plate" placeholder="e.g. RVT1234"></div>
+          <div class="form-group"><label>Permit Type *</label>
+            <select id="a-type"><option value="">Select...</option><option>Residential</option><option>Visitor</option><option>Commercial</option></select>
+          </div>
+          <div class="form-group"><label>Preferred Zone</label>
+            <select><option>Z1 — Oak Street</option><option>Z2 — Main Ave</option><option>Z3 — River Blvd</option><option>Z4 — Park District</option><option>Z5 — Downtown</option></select>
+          </div>
+        </div>
+        <div style="margin-top:20px;display:flex;gap:12px;">
+          <button class="btn btn-p" onclick="submitApply()">Submit Application</button>
+          <button class="btn btn-o">Save as Draft</button>
+        </div>
+        <div style="margin-top:14px;font-size:11px;color:var(--g2);background:var(--dark3);border-radius:8px;padding:10px;">
+          ℹ️ Applications are reviewed within 24 hours. Once approved, your permit is immediately active in the enforcement system.
+        </div>
+      </div>
+    </div>
+
+    <!-- CITATIONS -->
+    <div id="pt-citations" class="ptab-panel">
+      <div class="kpi-row k3">
+        <div class="kpi w"><div class="kpi-lbl">Total Citations</div><div class="kpi-val">3</div><div class="kpi-note">On your account</div></div>
+        <div class="kpi r"><div class="kpi-lbl">Unpaid Balance</div><div class="kpi-val">$75</div><div class="kpi-note">1 outstanding</div></div>
+        <div class="kpi a"><div class="kpi-lbl">Under Review</div><div class="kpi-val">1</div><div class="kpi-note">Dispute filed</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🎫 My Citation History</div>
+        <table class="tbl">
+          <thead><tr><th>Citation ID</th><th>Date</th><th>Zone</th><th>Reason</th><th>Fine</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>C4201</td><td>Mar 10, 2025</td><td>Z3</td><td>Expired Permit</td><td>$75</td><td><span class="pill p-iss">Issued</span></td><td><button class="btn-gh btn-s" onclick="switchPtab('pt-dispute', document.querySelectorAll('.ptab')[2])">Dispute</button></td></tr>
+            <tr><td>C4198</td><td>Feb 14, 2025</td><td>Z1</td><td>No Permit</td><td>$50</td><td><span class="pill p-app">Appealed</span></td><td><button class="btn-gh btn-s">Track</button></td></tr>
+            <tr><td>C4185</td><td>Jan 02, 2025</td><td>Z2</td><td>Overtime Parking</td><td>$30</td><td><span class="pill p-paid">Dismissed</span></td><td><button class="btn-gh btn-s">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DISPUTE -->
+    <div id="pt-dispute" class="ptab-panel">
+      <div id="dispute-alert" class="alert"></div>
+      <div class="card">
+        <div class="card-title">⚖️ File a Citation Dispute</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Citation ID *</label><input type="text" id="d-cid" placeholder="e.g. C4201" value="C4201"></div>
+          <div class="form-group"><label>Your Full Name *</label><input type="text" id="d-name" placeholder="Full name"></div>
+          <div class="form-group"><label>Contact Email *</label><input type="email" id="d-email" placeholder="your@email.com"></div>
+          <div class="form-group"><label>Reason *</label>
+            <select id="d-reason"><option value="">Select reason...</option><option>Permit was valid at time of citation</option><option>Citation issued in wrong zone</option><option>Vehicle was not at the location</option><option>Permit renewal was in progress</option><option>Other</option></select>
+          </div>
+          <div class="form-group fg-full"><label>Description *</label><textarea rows="4" id="d-desc" placeholder="Provide details about your dispute..."></textarea></div>
+          <div class="form-group fg-full"><label>Supporting Reference (optional)</label><input type="text" placeholder="Permit ID, receipt number, etc."></div>
+        </div>
+        <div style="margin-top:18px;"><button class="btn btn-p" onclick="submitDispute()">Submit Dispute</button></div>
+        <div style="margin-top:12px;font-size:11px;color:var(--g2);background:var(--dark3);border-radius:8px;padding:10px;">
+          ℹ️ Disputes are reviewed within 5–7 business days. You will be notified by email once a decision is made.
+        </div>
+      </div>
+    </div>
+
+    <!-- MY PERMITS -->
+    <div id="pt-mypermits" class="ptab-panel">
+      <div class="permit-card">
+        <div class="pc-head">
+          <div><div class="pc-id">P3000</div><div style="font-size:12px;color:var(--g2);margin-top:2px;">Visitor Permit · Zone Z4</div></div>
+          <span class="pill p-sus">Suspended</span>
+        </div>
+        <div class="pc-grid">
+          <div><span style="color:var(--g2)">Plate: </span>ABC7005</div>
+          <div><span style="color:var(--g2)">Zone: </span>Z4 — Park District</div>
+          <div><span style="color:var(--g2)">Issued: </span>Nov 10, 2024</div>
+          <div><span style="color:var(--g2)">Expires: </span>Jul 11, 2025</div>
+        </div>
+        <div style="margin-top:14px;">
+          <div class="prog-top"><span style="color:var(--g2)">Period used</span><span style="color:var(--g2)">60%</span></div>
+          <div class="prog-track"><div class="prog-fill" style="width:60%;background:var(--amber);"></div></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-p btn-s">Renew Permit</button>
+          <button class="btn btn-o btn-s">Download PDF</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🕐 Permit Activity</div>
+        <div class="tl">
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color:var(--green);color:var(--green);">✓</div>
+            <div><div class="tl-title">Permit P3000 issued and activated</div><div class="tl-time">Nov 10, 2024 · 10:23 AM · Confirmation email sent</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color:var(--border2);">📧</div>
+            <div><div class="tl-title">Renewal reminder sent</div><div class="tl-time">Jun 01, 2025 · Automated notification</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color:var(--amber);color:var(--amber);">⚠</div>
+            <div><div class="tl-title">Permit suspended — outstanding citation</div><div class="tl-time">Dec 20, 2024 · See citations tab for details</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CITATION MODAL -->
+<div class="modal-bg" id="cite-modal">
+  <div class="modal">
+    <div class="modal-icon">🎫</div>
+    <div class="modal-title">Confirm Citation</div>
+    <div class="modal-text">This will issue a citation and log it to the system. The Finance department will be notified and the record will update immediately.</div>
+    <div class="modal-btns">
+      <button class="btn btn-o" style="flex:1;" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-d" style="flex:1;" onclick="confirmCite()">Issue Citation</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// NAVIGATION
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('on'); s.style.display = 'none'; });
+  var land = document.getElementById('landing');
+  if (id === 'landing') {
+    land.style.display = 'flex';
+  } else {
+    land.style.display = 'none';
+    var sc = document.getElementById(id);
+    if (sc) { sc.style.display = 'flex'; sc.classList.add('on'); }
+  }
+  window.scrollTo(0, 0);
+}
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.screen').forEach(function(s) { s.style.display = 'none'; });
+  document.getElementById('landing').style.display = 'flex';
+});
+
+// PLATE LOOKUP
+function lookupPlate(val) {
+  var v = val.toUpperCase().replace(/\s/g, '');
+  ['r-valid', 'r-expired', 'r-none'].forEach(function(id) {
+    var el = document.getElementById(id);
+    el.classList.remove('on');
+    el.style.display = 'none';
+  });
+  if (v.length < 4) return;
+  if (v === 'ABC7005') {
+    document.getElementById('pv').textContent = val.toUpperCase();
+    showResult('r-valid');
+  } else if (v === 'ABC5098') {
+    document.getElementById('pe').textContent = val.toUpperCase();
+    showResult('r-expired');
+  } else if (v.length >= 5) {
+    document.getElementById('pn').textContent = val.toUpperCase();
+    showResult('r-none');
+  }
+}
+function showResult(id) {
+  var el = document.getElementById(id);
+  el.style.display = 'block';
+  el.classList.add('on');
+}
+function tryPlate(p) {
+  document.getElementById('plate-input').value = p;
+  lookupPlate(p);
+}
+function clearPlate() {
+  document.getElementById('plate-input').value = '';
+  ['r-valid', 'r-expired', 'r-none'].forEach(function(id) {
+    var el = document.getElementById(id);
+    el.classList.remove('on');
+    el.style.display = 'none';
+  });
+}
+
+// MODAL
+function openModal() { document.getElementById('cite-modal').classList.add('on'); }
+function closeModal() { document.getElementById('cite-modal').classList.remove('on'); }
+function confirmCite() {
+  closeModal();
+  clearPlate();
+  alert('Citation issued and recorded in the system. Finance and Permit departments have been notified.');
+}
+
+// STABS
+function switchStab(id, btn) {
+  document.querySelectorAll('.stab').forEach(function(b) { b.classList.remove('on'); });
+  document.querySelectorAll('.stab-panel').forEach(function(p) { p.classList.remove('on'); });
+  btn.classList.add('on');
+  document.getElementById(id).classList.add('on');
+}
+
+// PTABS
+function switchPtab(id, btn) {
+  document.querySelectorAll('.ptab').forEach(function(b) { b.classList.remove('on'); });
+  document.querySelectorAll('.ptab-panel').forEach(function(p) { p.classList.remove('on'); });
+  btn.classList.add('on');
+  document.getElementById(id).classList.add('on');
+}
+
+// PERMIT FORM
+function issuePermit() {
+  var name = document.getElementById('f-name').value;
+  var plate = document.getElementById('f-plate').value;
+  var type = document.getElementById('f-type').value;
+  var zone = document.getElementById('f-zone').value;
+  var alrt = document.getElementById('issue-alert');
+  if (!name || !plate || !type || !zone) {
+    alrt.className = 'alert a-err on';
+    alrt.innerHTML = '⚠ Please fill in all required fields.';
+    return;
+  }
+  alrt.className = 'alert a-ok on';
+  alrt.innerHTML = '✓ Permit issued for <strong>' + name + '</strong> (' + plate + ') in ' + zone + '. Permit is now active in the system.';
+  clearForm();
+}
+function clearForm() {
+  ['f-name','f-rid','f-email','f-phone','f-addr','f-plate','f-vid'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.value = '';
+  });
+  ['f-type','f-zone'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.selectedIndex = 0;
+  });
+}
+
+// PERMIT QUEUE
+var pqCount = 3;
+function approvePermit(id) {
+  var card = document.getElementById(id);
+  card.querySelector('.ac-btns').innerHTML = '<span style="color:var(--green);font-size:12px;font-weight:600;">✓ Approved — Permit activated</span>';
+  card.style.borderColor = 'rgba(57,255,20,0.3)';
+  pqCount--;
+  var badge = document.getElementById('q-count');
+  if (badge) badge.textContent = pqCount;
+  if (pqCount === 0) {
+    setTimeout(function() {
+      document.getElementById('queue-done').style.display = 'block';
+    }, 400);
+  }
+}
+
+// ADMIN QUEUE
+var aqCount = 3;
+function approveAdmin(id) {
+  var card = document.getElementById(id);
+  card.querySelector('.ac-btns').innerHTML = '<span style="color:var(--green);font-size:12px;font-weight:600;">✓ Approved</span>';
+  card.style.borderColor = 'rgba(57,255,20,0.3)';
+  aqCount--;
+  var badge = document.getElementById('admin-q-count');
+  if (badge) badge.textContent = aqCount;
+  if (aqCount === 0) {
+    setTimeout(function() {
+      document.getElementById('admin-queue-empty').style.display = 'block';
+    }, 400);
+  }
+}
+
+// FILTER TABLE
+function filterPermits(val) {
+  var rows = document.querySelectorAll('#permit-tbl tbody tr');
+  rows.forEach(function(row) {
+    row.style.display = row.textContent.toLowerCase().includes(val.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// RESIDENT FORMS
+function submitApply() {
+  var name = document.getElementById('a-name').value;
+  var plate = document.getElementById('a-plate').value;
+  var type = document.getElementById('a-type').value;
+  var alrt = document.getElementById('apply-alert');
+  if (!name || !plate || !type) {
+    alrt.className = 'alert a-err on';
+    alrt.innerHTML = '⚠ Please fill in all required fields.';
+    return;
+  }
+  alrt.className = 'alert a-ok on';
+  alrt.innerHTML = '✓ Application submitted. Reference: REQ-' + Math.floor(Math.random() * 900 + 100) + '. You will receive a confirmation email within 24 hours.';
+  document.getElementById('a-name').value = '';
+  document.getElementById('a-plate').value = '';
+  document.getElementById('a-type').selectedIndex = 0;
+}
+
+function submitDispute() {
+  var cid = document.getElementById('d-cid').value;
+  var reason = document.getElementById('d-reason').value;
+  var alrt = document.getElementById('dispute-alert');
+  if (!cid || !reason) {
+    alrt.className = 'alert a-err on';
+    alrt.innerHTML = '⚠ Please fill in Citation ID and reason.';
+    return;
+  }
+  alrt.className = 'alert a-ok on';
+  alrt.innerHTML = '✓ Dispute filed for citation <strong>' + cid + '</strong>. Case number: DISP-' + Math.floor(Math.random() * 9000 + 1000) + '. You will be notified within 5–7 business days.';
+}
+</script>
+</body>
+</html>
